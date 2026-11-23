@@ -8,8 +8,8 @@ import (
 
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
-	"github.com/disgoorg/disgolink/v3/lavalink"
-	"github.com/disgoorg/json"
+	"github.com/disgoorg/disgolink/v4/lavalink"
+	"github.com/disgoorg/omit"
 
 	"github.com/disgoorg/lavaqueue-plugin"
 )
@@ -54,7 +54,7 @@ func (b *exampleBot) onPlay(data discord.SlashCommandInteractionData, e *handler
 		identifier = lavalink.SearchTypeYouTube.Apply(identifier)
 	}
 
-	voiceState, ok := b.Discord.Caches().VoiceState(*e.GuildID(), e.User().ID)
+	voiceState, ok := b.Discord.Caches.VoiceState(*e.GuildID(), e.User().ID)
 	if !ok {
 		return e.CreateMessage(discord.MessageCreate{
 			Content: "You need to be in a voice channel to use this command",
@@ -68,10 +68,15 @@ func (b *exampleBot) onPlay(data discord.SlashCommandInteractionData, e *handler
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	result, err := b.Lavalink.BestNode().LoadTracks(ctx, identifier)
+	node := b.Lavalink.BestNode()
+	if node == nil {
+		_, err := e.UpdateInteractionResponse(discord.MessageUpdate{Content: omit.Ptr("no lavalink node available")})
+		return err
+	}
+	result, err := node.Rest.LoadTracks(ctx, identifier)
 	if err != nil {
 		_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-			Content: json.Ptr("error while loading tracks"),
+			Content: omit.Ptr("error while loading tracks"),
 		})
 		return err
 	}
@@ -86,12 +91,12 @@ func (b *exampleBot) onPlay(data discord.SlashCommandInteractionData, e *handler
 		tracks = result.Data.(lavalink.Search)
 	case lavalink.LoadTypeEmpty:
 		_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-			Content: json.Ptr("no tracks found"),
+			Content: omit.Ptr("no tracks found"),
 		})
 		return err
 	case lavalink.LoadTypeError:
 		_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-			Content: json.Ptr("error while loading tracks"),
+			Content: omit.Ptr("error while loading tracks"),
 		})
 		return err
 	}
@@ -106,36 +111,36 @@ func (b *exampleBot) onPlay(data discord.SlashCommandInteractionData, e *handler
 
 	if err = b.Discord.UpdateVoiceState(context.TODO(), *e.GuildID(), voiceState.ChannelID, false, false); err != nil {
 		_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-			Content: json.Ptr("error while connecting to voice channel"),
+			Content: omit.Ptr("error while connecting to voice channel"),
 		})
 		return err
 	}
 
 	player := b.Lavalink.Player(*e.GuildID())
-	nextTrack, err := lavaqueue.AddQueueTracks(context.TODO(), player.Node(), *e.GuildID(), queueTracks)
+	nextTrack, err := lavaqueue.AddQueueTracks(context.TODO(), player.Node, *e.GuildID(), queueTracks)
 	if err != nil {
 		_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-			Content: json.Ptr("error while adding tracks to queue"),
+			Content: omit.Ptr("error while adding tracks to queue"),
 		})
 		return err
 	}
 
 	if nextTrack != nil {
 		_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-			Content: json.Ptr(fmt.Sprintf("Playing: %s", nextTrack.Info.Title)),
+			Content: omit.Ptr(fmt.Sprintf("Playing: %s", nextTrack.Info.Title)),
 		})
 		return err
 	}
 
 	_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-		Content: json.Ptr("Added to queue"),
+		Content: omit.Ptr("Added to queue"),
 	})
 	return nil
 }
 
 func (b *exampleBot) onNext(data discord.SlashCommandInteractionData, e *handler.CommandEvent) error {
 	player := b.Lavalink.Player(*e.GuildID())
-	if player == nil {
+	if player == nil || player.Node == nil {
 		return e.CreateMessage(discord.MessageCreate{
 			Content: "Not connected to a voice channel",
 		})
@@ -150,29 +155,29 @@ func (b *exampleBot) onNext(data discord.SlashCommandInteractionData, e *handler
 		count = 1
 	}
 
-	track, err := lavaqueue.QueueNextTrack(e.Ctx, player.Node(), *e.GuildID(), count)
+	track, err := lavaqueue.QueueNextTrack(e.Ctx, player.Node, *e.GuildID(), count)
 	if err != nil {
 		_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-			Content: json.Ptr("error while skipping track"),
+			Content: omit.Ptr("error while skipping track"),
 		})
 		return err
 	}
 
 	if track == nil {
 		_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-			Content: json.Ptr("no tracks in queue"),
+			Content: omit.Ptr("no tracks in queue"),
 		})
 	}
 
 	_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-		Content: json.Ptr(fmt.Sprintf("Playing: %s", track.Info.Title)),
+		Content: omit.Ptr(fmt.Sprintf("Playing: %s", track.Info.Title)),
 	})
 	return err
 }
 
 func (b *exampleBot) onClear(data discord.SlashCommandInteractionData, e *handler.CommandEvent) error {
 	player := b.Lavalink.Player(*e.GuildID())
-	if player == nil {
+	if player == nil || player.Node == nil {
 		return e.CreateMessage(discord.MessageCreate{
 			Content: "Not connected to a voice channel",
 		})
@@ -182,15 +187,15 @@ func (b *exampleBot) onClear(data discord.SlashCommandInteractionData, e *handle
 		return err
 	}
 
-	if err := lavaqueue.ClearQueue(e.Ctx, player.Node(), *e.GuildID()); err != nil {
+	if err := lavaqueue.ClearQueue(e.Ctx, player.Node, *e.GuildID()); err != nil {
 		_, err = e.UpdateInteractionResponse(discord.MessageUpdate{
-			Content: json.Ptr("error while clearing queue"),
+			Content: omit.Ptr("error while clearing queue"),
 		})
 		return err
 	}
 
 	_, err := e.UpdateInteractionResponse(discord.MessageUpdate{
-		Content: json.Ptr("Queue cleared"),
+		Content: omit.Ptr("Queue cleared"),
 	})
 	return err
 }

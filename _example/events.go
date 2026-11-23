@@ -5,13 +5,13 @@ import (
 	"time"
 
 	"github.com/disgoorg/disgo/events"
-	"github.com/disgoorg/disgolink/v3/disgolink"
+	"github.com/disgoorg/disgolink/v4/disgolink"
 
 	"github.com/disgoorg/lavaqueue-plugin"
 )
 
 func (b *exampleBot) onVoiceStateUpdate(event *events.GuildVoiceStateUpdate) {
-	if event.VoiceState.UserID != b.Discord.ApplicationID() {
+	if event.VoiceState.UserID != b.Discord.ApplicationID {
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*5)
@@ -25,6 +25,8 @@ func (b *exampleBot) onVoiceServerUpdate(event *events.VoiceServerUpdate) {
 	b.Lavalink.OnVoiceServerUpdate(ctx, event.GuildID, event.Token, *event.Endpoint)
 }
 
-func (b *exampleBot) onQueueEnd(player disgolink.Player, event lavaqueue.QueueEndEvent) {
-	// do something
+func (b *exampleBot) onLavalinkEvent(event disgolink.Event) {
+	switch event.(type) {
+	case lavaqueue.QueueEndEvent:
+	}
 }

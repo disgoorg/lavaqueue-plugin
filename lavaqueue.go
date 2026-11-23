@@ -3,9 +3,9 @@ package lavaqueue
 import (
 	"log/slog"
 
-	"github.com/disgoorg/disgolink/v3/disgolink"
-	"github.com/disgoorg/disgolink/v3/lavalink"
-	"github.com/disgoorg/json"
+	"github.com/disgoorg/disgolink/v4/disgolink"
+	"github.com/disgoorg/disgolink/v4/lavalink"
+	"github.com/disgoorg/json/v2"
 )
 
 var (
@@ -53,12 +53,12 @@ func (h *queueEndHandler) Event() lavalink.EventType {
 	return EventTypeQueueEnd
 }
 
-func (h *queueEndHandler) OnEventInvocation(player disgolink.Player, data []byte) {
+func (h *queueEndHandler) OnEventInvocation(player *disgolink.Player, data json.RawMessage) {
 	var e QueueEndEvent
 	if err := json.Unmarshal(data, &e); err != nil {
 		h.logger.Error("Failed to unmarshal QueueEndEvent", slog.Any("err", err))
 		return
 	}
-
-	player.Lavalink().EmitEvent(player, e)
+	e.player = player
+	player.Client.EmitEvent(e)
 }

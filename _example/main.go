@@ -14,7 +14,7 @@ import (
 	"github.com/disgoorg/disgo/gateway"
 	"github.com/disgoorg/disgo/handler"
 	"github.com/disgoorg/disgo/handler/middleware"
-	"github.com/disgoorg/disgolink/v3/disgolink"
+	"github.com/disgoorg/disgolink/v4/disgolink"
 	"github.com/disgoorg/snowflake/v2"
 
 	"github.com/disgoorg/lavaqueue-plugin"
@@ -31,8 +31,8 @@ var (
 )
 
 type exampleBot struct {
-	Discord  bot.Client
-	Lavalink disgolink.Client
+	Discord  *bot.Client
+	Lavalink *disgolink.Client
 }
 
 func main() {
@@ -64,9 +64,9 @@ func main() {
 	}
 	b.Discord = client
 
-	b.Lavalink = disgolink.New(client.ApplicationID(),
+	b.Lavalink = disgolink.New(client.ApplicationID,
 		disgolink.WithPlugins(lavaqueue.New()),
-		disgolink.WithListenerFunc(b.onQueueEnd),
+		disgolink.WithListenerFunc(b.onLavalinkEvent),
 	)
 
 	var guildIDs []snowflake.ID
