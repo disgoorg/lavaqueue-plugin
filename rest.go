@@ -14,7 +14,7 @@ import (
 )
 
 func GetQueue(ctx context.Context, node *disgolink.Node, guildID snowflake.ID) (*Queue, error) {
-	rq, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("/v4/sessions/%s/players/%s/queue", node.Config.SessionID, guildID), nil)
+	rq, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("/v4/sessions/%s/players/%s/queue", node.SessionID(), guildID), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -39,7 +39,7 @@ func UpdateQueue(ctx context.Context, node *disgolink.Node, guildID snowflake.ID
 		return nil, err
 	}
 
-	rq, err := http.NewRequestWithContext(ctx, http.MethodPatch, fmt.Sprintf("/v4/sessions/%s/players/%s/queue", node.Config.SessionID, guildID), rqBody)
+	rq, err := http.NewRequestWithContext(ctx, http.MethodPatch, fmt.Sprintf("/v4/sessions/%s/players/%s/queue", node.SessionID(), guildID), rqBody)
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +59,7 @@ func UpdateQueue(ctx context.Context, node *disgolink.Node, guildID snowflake.ID
 }
 
 func QueueNextTrack(ctx context.Context, node *disgolink.Node, guildID snowflake.ID, count int) (*lavalink.Track, error) {
-	rq, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("/v4/sessions/%s/players/%s/queue/next?count=%d", node.Config.SessionID, guildID, count), nil)
+	rq, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("/v4/sessions/%s/players/%s/queue/next?count=%d", node.SessionID(), guildID, count), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +78,7 @@ func QueueNextTrack(ctx context.Context, node *disgolink.Node, guildID snowflake
 }
 
 func QueuePreviousTrack(ctx context.Context, node *disgolink.Node, guildID snowflake.ID, count int) (*lavalink.Track, error) {
-	rq, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("/v4/sessions/%s/players/%s/queue/previous?count=%d", node.Config.SessionID, guildID, count), nil)
+	rq, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("/v4/sessions/%s/players/%s/queue/previous?count=%d", node.SessionID(), guildID, count), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -102,7 +102,7 @@ func AddQueueTracks(ctx context.Context, node *disgolink.Node, guildID snowflake
 		return nil, err
 	}
 
-	rq, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("/v4/sessions/%s/players/%s/queue/tracks", node.Config.SessionID, guildID), rqBody)
+	rq, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("/v4/sessions/%s/players/%s/queue/tracks", node.SessionID(), guildID), rqBody)
 	if err != nil {
 		return nil, err
 	}
@@ -126,7 +126,7 @@ func AddQueueTracks(ctx context.Context, node *disgolink.Node, guildID snowflake
 }
 
 func RemoveQueueTrack(ctx context.Context, node *disgolink.Node, guildID snowflake.ID, trackID int) error {
-	rq, err := http.NewRequestWithContext(ctx, http.MethodDelete, fmt.Sprintf("/v4/sessions/%s/players/%s/queue/tracks/%d", node.Config.SessionID, guildID, trackID), nil)
+	rq, err := http.NewRequestWithContext(ctx, http.MethodDelete, fmt.Sprintf("/v4/sessions/%s/players/%s/queue/tracks/%d", node.SessionID(), guildID, trackID), nil)
 	if err != nil {
 		return err
 	}
@@ -141,7 +141,7 @@ func RemoveQueueTrack(ctx context.Context, node *disgolink.Node, guildID snowfla
 }
 
 func ShuffleQueue(ctx context.Context, node *disgolink.Node, guildID snowflake.ID) error {
-	rq, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("/v4/sessions/%s/players/%s/queue/shuffle", node.Config.SessionID, guildID), nil)
+	rq, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("/v4/sessions/%s/players/%s/queue/shuffle", node.SessionID(), guildID), nil)
 	if err != nil {
 		return err
 	}
@@ -156,7 +156,7 @@ func ShuffleQueue(ctx context.Context, node *disgolink.Node, guildID snowflake.I
 }
 
 func ClearQueue(ctx context.Context, node *disgolink.Node, guildID snowflake.ID) error {
-	rq, err := http.NewRequestWithContext(ctx, http.MethodDelete, fmt.Sprintf("/v4/sessions/%s/players/%s/queue", node.Config.SessionID, guildID), nil)
+	rq, err := http.NewRequestWithContext(ctx, http.MethodDelete, fmt.Sprintf("/v4/sessions/%s/players/%s/queue", node.SessionID(), guildID), nil)
 	if err != nil {
 		return err
 	}
@@ -172,7 +172,7 @@ func ClearQueue(ctx context.Context, node *disgolink.Node, guildID snowflake.ID)
 }
 
 func GetHistory(ctx context.Context, node *disgolink.Node, guildID snowflake.ID) ([]lavalink.Track, error) {
-	rq, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("/v4/sessions/%s/players/%s/history", node.Config.SessionID, guildID), nil)
+	rq, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("/v4/sessions/%s/players/%s/history", node.SessionID(), guildID), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -192,7 +192,7 @@ func GetHistory(ctx context.Context, node *disgolink.Node, guildID snowflake.ID)
 }
 
 func ClearHistory(ctx context.Context, node *disgolink.Node, guildID snowflake.ID) error {
-	rq, err := http.NewRequestWithContext(ctx, http.MethodDelete, fmt.Sprintf("/v4/sessions/%s/players/%s/history", node.Config.SessionID, guildID), nil)
+	rq, err := http.NewRequestWithContext(ctx, http.MethodDelete, fmt.Sprintf("/v4/sessions/%s/players/%s/history", node.SessionID(), guildID), nil)
 	if err != nil {
 		return err
 	}

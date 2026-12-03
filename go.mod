@@ -3,7 +3,7 @@ module github.com/disgoorg/lavaqueue-plugin
 go 1.25.0
 
 require (
-	github.com/disgoorg/disgolink/v4 v4.0.0-20260901174616-89f7a7fecb6e
+	github.com/disgoorg/disgolink/v4 v4.0.0-20261203013156-5ea33906cdbf
 	github.com/disgoorg/json/v2 v2.0.0
 	github.com/disgoorg/snowflake/v2 v2.0.3
 )
